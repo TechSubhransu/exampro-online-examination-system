@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}All Batches — ExamPro{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <h3 class="mb-4"><i class="bi bi-collection me-2 text-primary"></i>All Batches</h3>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Batch Name</th>
+                            <th>Trainer</th>
+                            <th>Students</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for batch in batches %}
+                        <tr>
+                            <td><strong>{{ batch.name }}</strong></td>
+                            <td>{{ batch.trainer.full_name|default:"Not assigned" }}</td>
+                            <td>{{ batch.student_count }}</td>
+                            <td>{% if batch.is_active %}<span class="badge bg-success">Active</span>{% else %}<span
+                                    class="badge bg-secondary">Inactive</span>{% endif %}</td>
+                            <td>{{ batch.created_at|date:"M d, Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

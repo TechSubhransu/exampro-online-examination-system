@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.title }} — ExamPro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center fade-in">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body p-4">
+                <h4 class="mb-2">{{ exam.title }}</h4>
+                <p class="text-muted">{{ exam.description }}</p>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <div class="bg-light rounded p-3 text-center">
+                            <div class="text-muted small">Start Time</div>
+                            <div class="fw-bold">{{ exam.start_time|date:"M d, Y H:i" }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="bg-light rounded p-3 text-center">
+                            <div class="text-muted small">End Time</div>
+                            <div class="fw-bold">{{ exam.end_time|date:"M d, Y H:i" }}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="bg-light rounded p-3 text-center">
+                            <div class="text-muted small">Duration</div>
+                            <div class="fw-bold">{{ exam.duration_minutes }} min</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="bg-light rounded p-3 text-center">
+                            <div class="text-muted small">Total Marks</div>
+                            <div class="fw-bold">{{ exam.total_marks }}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="bg-light rounded p-3 text-center">
+                            <div class="text-muted small">Questions</div>
+                            <div class="fw-bold">{{ exam.question_count }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if is_over %}
+                <div class="alert alert-secondary">
+                    <i class="bi bi-clock-history me-2"></i>This exam has ended.
+                </div>
+                {% elif existing_attempt %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>You have already attempted this exam.
+                    <a href="{% url 'exams:view_result' exam.id %}" class="alert-link">View Result</a>
+                </div>
+                {% elif can_access %}
+                <a href="{% url 'exams:accept_terms' exam.id %}" class="btn btn-primary btn-lg w-100">
+                    <i class="bi bi-play-fill me-2"></i>Start Exam
+                </a>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-lock me-2"></i>
+                    This exam will be accessible from <strong>{{ early_access_time|date:"M d, Y H:i" }}</strong>.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

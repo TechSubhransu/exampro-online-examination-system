@@ -1,0 +1,124 @@
+{% extends "base.html" %} {% load static %} {% block title %}{{ exam.title }} —
+Exam — ExamPro{% endblock %} {% block extra_css %}
+<style>
+  /* Hide navbar during exam for focus */
+  .navbar-custom {
+    display: none !important;
+  }
+
+  main.container {
+    max-width: 100%;
+    padding-top: 0;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="exam-container">
+  <!-- ── Sticky Exam Header ── -->
+  <div class="exam-header" style="top: 0">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h5 class="mb-0">{{ exam.title }}</h5>
+        <small class="opacity-75">{{ exam.batch.name }}</small>
+      </div>
+      <div class="text-end">
+        <div class="exam-timer" id="examTimer">
+          <i class="bi bi-clock"></i>
+          <span id="timerDisplay">--:--</span>
+        </div>
+        <small class="opacity-75"
+          >Warning <span id="warningCount">0</span>/3</small
+        >
+      </div>
+    </div>
+  </div>
+
+  <!-- Questions -->
+  {% for question in questions %}
+  <div class="question-card" id="question-{{ question.id }}">
+    <div class="d-flex align-items-start mb-3">
+      <span class="question-number">{{ question.order }}</span>
+      <div>
+        <p class="mb-1 fw-bold">{{ question.text }}</p>
+        <small class="text-muted"
+          >{{ question.marks }} mark{{ question.marks|pluralize }}</small
+        >
+      </div>
+    </div>
+    <div class="ps-5">
+      {% for option in question.options.all %}
+      <label class="option-label" id="option-label-{{ option.id }}">
+        <input
+          type="radio"
+          name="question_{{ question.id }}"
+          value="{{ option.id }}"
+          class="form-check-input me-3"
+          {%
+          if
+          answer_map|get_item:question.id=""
+          ="option.id"
+          %}checked{%
+          endif
+          %}
+          onchange="saveAnswer({{ question.id }}, {{ option.id }})"
+        />
+        <span>{{ option.text }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- ── Submit Button ── -->
+  <div class="text-center my-4">
+    <form
+      method="POST"
+      action="{% url 'exams:submit_exam' exam.id %}"
+      id="submitForm"
+    >
+      {% csrf_token %}
+      <button
+        type="submit"
+        class="btn btn-success btn-lg px-5"
+        onclick="
+          return confirm(
+            'Are you sure you want to submit? This cannot be undone.',
+          );
+        "
+      >
+        <i class="bi bi-check-circle me-2"></i>Submit Exam
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ── Webcam Feed ── -->
+<div class="proctoring-camera" id="cameraBox">
+  <video id="webcamFeed" autoplay muted playsinline></video>
+</div>
+
+<!-- ── Malpractice Overlay (shown on auto-submit) ── -->
+<div class="proctoring-overlay" id="lockOverlay" style="display: none">
+  <div class="text-center">
+    <i class="bi bi-shield-x" style="font-size: 4rem; color: #ef4444"></i>
+    <h3 class="mt-3">Exam Locked</h3>
+    <p>Your exam has been auto-submitted due to malpractice violations.</p>
+    <a href="{% url 'exams:student_exam_list' %}" class="btn btn-primary mt-3"
+      >Go to My Exams</a
+    >
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  const EXAM_CONFIG = {
+      examId: {{ exam.id }},
+      attemptId: {{ attempt.id }},
+      remainingSeconds: {{ remaining_seconds }},
+      csrfToken: '{{ csrf_token }}',
+      saveAnswerUrl: '{% url "exams:save_answer" exam.id %}',
+      submitUrl: '{% url "exams:submit_exam" exam.id %}',
+      reportWarningUrl: '{% url "proctoring:report_warning" %}',
+  };
+</script>
+<script src="{% static 'js/exam_timer.js' %}"></script>
+<script src="{% static 'js/proctoring.js' %}"></script>
+{% endblock %}

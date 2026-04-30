@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Trainer Dashboard — ExamPro{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="mb-1">Trainer Dashboard 🎓</h3>
+            <p class="text-muted mb-0">Manage your batches, exams, and students</p>
+        </div>
+        <a href="{% url 'batches:create_batch' %}" class="btn btn-outline-primary me-2">
+            <i class="bi bi-collection me-1"></i>Create Batch
+        </a>
+        <a href="{% url 'exams:create_exam' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Create Exam
+        </a>
+    </div>
+
+    <!-- ── Stats ── -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="stat-card stat-primary">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ batches|length }}</div>
+                        <div class="stat-label">Batches</div>
+                    </div>
+                    <i class="bi bi-collection stat-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card stat-success">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ total_students }}</div>
+                        <div class="stat-label">Students</div>
+                    </div>
+                    <i class="bi bi-people stat-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card stat-secondary">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ exams|length }}</div>
+                        <div class="stat-label">Exams</div>
+                    </div>
+                    <i class="bi bi-journal-text stat-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card stat-danger">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ pending_requests }}</div>
+                        <div class="stat-label">Pending Requests</div>
+                    </div>
+                    <i class="bi bi-bell stat-icon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- ── Batches ── -->
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-collection me-2 text-primary"></i>My Batches</span>
+                    <a href="{% url 'batches:manage_requests' %}" class="btn btn-sm btn-outline-primary">
+                        Requests {% if pending_requests %}<span class="badge bg-danger ms-1">{{pending_requests}}
+                        </span>{% endif %}
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% for batch in batches %}
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded mb-2"
+                        style="background:#f8fafc;">
+                        <div>
+                            <strong>{{ batch.name }}</strong>
+                            <div class="text-muted small">{{ batch.member_count }} students</div>
+                        </div>
+                        <a href="{% url 'batches:batch_students' batch.id %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state">
+                        <i class="bi bi-collection"></i>
+                        <p>No batches assigned</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Exams ── -->
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-journal-text me-2 text-primary"></i>Recent Exams
+                </div>
+                <div class="card-body p-0">
+                    {% if exams %}
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Batch</th>
+                                    <th>Start</th>
+                                    <th>Published</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for exam in exams %}
+                                <tr>
+                                    <td><strong>{{ exam.title }}</strong></td>
+                                    <td>{{ exam.batch.name }}</td>
+                                    <td>{{ exam.start_time|date:"M d, H:i" }}</td>
+                                    <td>
+                                        {% if exam.is_published %}
+                                        <span class="badge bg-success">Yes</span>
+                                        {% else %}
+                                        <span class="badge bg-warning text-dark">No</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'exams:add_questions' exam.id %}"
+                                            class="btn btn-sm btn-outline-primary me-1" title="Questions">
+                                            <i class="bi bi-list-ol"></i>
+                                        </a>
+                                        <a href="{% url 'exams:exam_results_trainer' exam.id %}"
+                                            class="btn btn-sm btn-outline-success" title="Results">
+                                            <i class="bi bi-bar-chart"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-journal-x"></i>
+                        <h5>No exams created</h5>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Recent Results ── -->
+    {% if recent_results %}
+    <div class="card mt-4">
+        <div class="card-header"><i class="bi bi-trophy me-2 text-warning"></i>Recent Results</div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Exam</th>
+                            <th>Marks</th>
+                            <th>%</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in recent_results %}
+                        <tr>
+                            <td>{{ result.attempt.student.full_name }}</td>
+                            <td>{{ result.attempt.exam.title }}</td>
+                            <td>{{ result.obtained_marks }}/{{ result.total_marks }}</td>
+                            <td>{{ result.percentage }}%</td>
+                            <td>
+                                {% if result.is_pass %}<span class="badge bg-success">PASS</span>
+                                {% else %}<span class="badge bg-danger">FAIL</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

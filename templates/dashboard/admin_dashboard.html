@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — ExamPro{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="mb-1">Admin Dashboard ⚙️</h3>
+            <p class="text-muted mb-0">System overview and management</p>
+        </div>
+        <a href="{% url 'batches:create_batch' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Create Batch
+        </a>
+    </div>
+
+    <!-- ── Stats ── -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="stat-card stat-primary">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ total_students }}</div>
+                        <div class="stat-label">Students</div>
+                    </div>
+                    <i class="bi bi-mortarboard stat-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card stat-success">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ total_trainers }}</div>
+                        <div class="stat-label">Trainers</div>
+                    </div>
+                    <i class="bi bi-person-workspace stat-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card stat-secondary">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ total_batches }}</div>
+                        <div class="stat-label">Batches</div>
+                    </div>
+                    <i class="bi bi-collection stat-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card stat-danger">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ total_exams }}</div>
+                        <div class="stat-label">Exams</div>
+                    </div>
+                    <i class="bi bi-journal-text stat-icon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- ── Pending Trainer Approvals ── -->
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-person-check me-2 text-warning"></i>Pending Trainer Approvals
+                    {% if pending_trainers %}
+                    <span class="badge bg-danger ms-2">{{ pending_trainers|length }}</span>
+                    {% endif %}
+                </div>
+                <div class="card-body p-0">
+                    {% if pending_trainers %}
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Registered</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for trainer in pending_trainers %}
+                                <tr>
+                                    <td><strong>{{ trainer.full_name }}</strong></td>
+                                    <td>{{ trainer.email }}</td>
+                                    <td>{{ trainer.date_joined|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'dashboard:approve_trainer' trainer.id %}"
+                                            class="btn btn-sm btn-success me-1"
+                                            onclick="return confirm('Approve {{ trainer.full_name }}?')">
+                                            <i class="bi bi-check-lg"></i> Approve
+                                        </a>
+                                        <a href="{% url 'dashboard:reject_trainer' trainer.id %}"
+                                            class="btn btn-sm btn-danger"
+                                            onclick="return confirm('Reject {{ trainer.full_name }}?')">
+                                            <i class="bi bi-x-lg"></i> Reject
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-check-circle"></i>
+                        <h5>No pending approvals</h5>
+                        <p>All trainer registrations have been reviewed</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Recent Users ── -->
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-people me-2 text-primary"></i>Recent Users
+                </div>
+                <div class="card-body">
+                    {% for u in recent_users %}
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded mb-2"
+                        style="background:#f8fafc;">
+                        <div>
+                            <strong>{{ u.full_name }}</strong>
+                            <div class="text-muted small">{{ u.email }}</div>
+                        </div>
+                        <span
+                            class="badge bg-{% if u.role == 'student' %}primary{% elif u.role == 'trainer' %}success{% else %}dark{% endif %}">
+                            {{ u.get_role_display }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

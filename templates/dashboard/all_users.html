@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}All Users — ExamPro{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3><i class="bi bi-people me-2"></i>All Users</h3>
+        <div>
+            <a href="?role="
+                class="btn btn-sm {% if not current_role_filter %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+            <a href="?role=student"
+                class="btn btn-sm {% if current_role_filter == 'student' %}btn-primary{% else %}btn-outline-primary{% endif %}">Students</a>
+            <a href="?role=trainer"
+                class="btn btn-sm {% if current_role_filter == 'trainer' %}btn-primary{% else %}btn-outline-primary{% endif %}">Trainers</a>
+            <a href="?role=admin"
+                class="btn btn-sm {% if current_role_filter == 'admin' %}btn-primary{% else %}btn-outline-primary{% endif %}">Admins</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td><strong>{{ u.full_name }}</strong></td>
+                            <td>{{ u.email }}</td>
+                            <td>{{ u.phone|default:"—" }}</td>
+                            <td>
+                                <span class="badge bg-{% if u.role == 'student' %}primary{% elif u.role == 'trainer' %}success{% else %}dark{% endif %}">
+                                    {{ u.get_role_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if u.is_active %}<span class="badge bg-success">Active</span>
+                                {% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+                                {% if u.role == 'trainer' and not u.is_approved %}<span
+                                    class="badge bg-warning text-dark">Pending</span>{% endif %}
+                            </td>
+                            <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

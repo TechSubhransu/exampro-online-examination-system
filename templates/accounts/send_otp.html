@@ -1,0 +1,24 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}Send OTP — ExamPro{% endblock %}
+
+{% block auth_content %}
+<div class="auth-logo"><i class="bi bi-phone-fill"></i></div>
+<h2>Phone Login</h2>
+<p class="auth-subtitle">Enter your phone number to receive an OTP</p>
+
+<form method="POST" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="purpose" value="login">
+    <div class="mb-4">
+        <label class="form-label">Phone Number</label>
+        <input type="text" name="phone" class="form-control" placeholder="Enter phone number" required>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg w-100">
+        <i class="bi bi-send me-2"></i>Send OTP
+    </button>
+</form>
+
+<div class="text-center mt-3">
+    <a href="{% url 'accounts:login' %}" class="small text-decoration-none">Back to login</a>
+</div>
+{% endblock %}

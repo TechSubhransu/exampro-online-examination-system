@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — ExamPro{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+
+    <!-- Hero Section -->
+    <div class="hero-card mb-4 p-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold mb-1">
+                    Welcome back, {{ request.user.first_name }} 👋
+                </h2>
+                <p class="text-muted mb-0">
+                    Track your exams, performance and upcoming tests.
+                </p>
+            </div>
+
+            <span class="badge bg-primary px-3 py-2 fs-6">
+                Student
+            </span>
+        </div>
+    </div>
+
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3 col-6">
+            <div class="stat-card stat-primary">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ total_exams }}</div>
+                        <div class="stat-label">Total Exams</div>
+                    </div>
+                    <i class="bi bi-journal-text stat-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="stat-card stat-success">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ passed }}</div>
+                        <div class="stat-label">Passed</div>
+                    </div>
+                    <i class="bi bi-check-circle stat-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="stat-card stat-danger">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ failed }}</div>
+                        <div class="stat-label">Failed</div>
+                    </div>
+                    <i class="bi bi-x-circle stat-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="stat-card stat-secondary">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ pending_requests }}</div>
+                        <div class="stat-label">Requests</div>
+                    </div>
+                    <i class="bi bi-hourglass-split stat-icon"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="row g-4">
+
+        <!-- My Batches -->
+        <div class="col-lg-4">
+            <div class="card modern-card h-100">
+                <div class="card-header">
+                    <i class="bi bi-collection me-2 text-primary"></i>
+                    My Batches
+                </div>
+
+                <div class="card-body">
+
+                    {% for m in memberships %}
+                    <div class="batch-card mb-3 p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+
+                            <div>
+                                <strong>{{ m.batch.name }}</strong>
+                                <div class="text-muted small">
+                                    Joined {{ m.joined_at|date:"M d, Y" }}
+                                </div>
+                            </div>
+
+                            <span class="badge bg-success">Active</span>
+
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <a href="{% url 'batches:request_change' %}"
+                       class="btn btn-outline-primary w-100">
+                        Change Batch
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Upcoming Exams -->
+        <div class="col-lg-8">
+            <div class="card modern-card h-100">
+
+                <div class="card-header">
+                    <i class="bi bi-calendar-event me-2 text-primary"></i>
+                    Upcoming Exams
+                </div>
+
+                <div class="card-body">
+
+                    {% if upcoming_exams %}
+
+                        {% for exam in upcoming_exams %}
+
+                        <div class="exam-card mb-3 p-3">
+
+                            <div class="d-flex justify-content-between align-items-center">
+
+                                <div>
+                                    <strong>{{ exam.title }}</strong>
+
+                                    <div class="text-muted small">
+                                        {{ exam.batch.name }} •
+                                        {{ exam.start_time|date:"M d, H:i" }}
+                                    </div>
+                                </div>
+
+                                <div class="text-end">
+
+                                    <span class="badge bg-warning text-dark mb-2">
+                                        {{ exam.duration_minutes }} min
+                                    </span>
+
+                                    <div>
+                                        <a href="{% url 'exams:exam_detail' exam.id %}"
+                                           class="btn btn-primary btn-sm">
+                                            View
+                                        </a>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div class="empty-state">
+                            <i class="bi bi-calendar-x"></i>
+                            <h6>No upcoming exams</h6>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Completed Exams -->
+    <div class="card modern-card mt-4">
+
+        <div class="card-header">
+            <i class="bi bi-check2-all me-2 text-success"></i>
+            Completed Exams
+        </div>
+
+        <div class="card-body p-0">
+
+            {% if attempts %}
+
+            <div class="table-responsive">
+                <table class="table mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Exam</th>
+                            <th>Batch</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Rank</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for attempt in attempts %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ attempt.exam.title }}</strong>
+                            </td>
+
+                            <td>{{ attempt.exam.batch.name }}</td>
+
+                            <td>
+                                {{ attempt.result.obtained_marks }}/{{ attempt.result.total_marks }}
+                            </td>
+
+                            <td>
+                                {{ attempt.result.percentage }}%
+                            </td>
+
+                            <td>
+                                <span class="badge bg-info">
+                                    #{{ attempt.result.rank }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if attempt.result.is_pass %}
+                                    <span class="badge bg-success">PASS</span>
+                                {% else %}
+                                    <span class="badge bg-danger">FAIL</span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <i class="bi bi-journal-x"></i>
+                    <h6>No completed exams</h6>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

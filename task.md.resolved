@@ -1,0 +1,61 @@
+# Online Examination System — Task List
+
+## Phase 1: Project Scaffolding & Configuration
+- [x] Create Django project `exam_system` with apps
+- [x] Configure MySQL/SQLite, SMTP, static/media, timezone settings
+- [x] Install dependencies ([requirements.txt](file:///c:/Users/DELL/Desktop/Tech_Stack/requirements.txt))
+
+## Phase 2: Models & Database
+- [x] Custom User model (email/phone login, roles)
+- [x] Student & Trainer profile models
+- [x] Batch, BatchMembership, BatchChangeRequest models
+- [x] Exam, Question, Option models
+- [x] StudentAnswer, Result models
+- [x] ProctoringWarning, MalpracticeLog models
+- [x] EmailLog model
+- [x] Run migrations
+
+## Phase 3: Authentication
+- [x] Registration (email or phone+OTP)
+- [x] Login (email or phone)
+- [x] Forgot / Reset / Change password
+- [x] Trainer approval workflow (admin approves, emails sent)
+- [x] Role-based access decorators/mixins
+
+## Phase 4: Admin Dashboard
+- [x] Approve/reject trainer registrations
+- [x] View all users, batches, exams
+- [x] System overview stats
+
+## Phase 5: Trainer Dashboard
+- [x] Batch & student management
+- [x] Approve/reject batch change requests
+- [x] Create & manage exams + questions
+- [x] View exam results & rankings
+- [x] Email results to students
+
+## Phase 6: Student Dashboard
+- [x] View upcoming & completed exams
+- [x] Request batch change
+- [x] Exam access (5-min early unlock rule)
+- [x] Terms & Conditions acceptance
+- [x] Exam-taking UI with timer & auto-submit
+- [x] Batch-wise statistics, marks, rank
+
+## Phase 7: Proctoring (Frontend JS)
+- [x] Webcam access via browser APIs
+- [x] Tab-switch / window-blur detection
+- [x] Camera-disabled detection
+- [x] Warning counter → auto-submit after 3 warnings
+- [x] Backend API endpoint for proctoring events
+
+## Phase 8: Email / Notifications
+- [x] Trainer approval request → admin
+- [x] Trainer approved → trainer
+- [x] Malpractice / auto-submit → trainer & student
+- [x] Results email → students
+
+## Phase 9: Verification & Polish
+- [x] Django system checks (0 issues)
+- [x] Migrations created & applied (24 total)
+- [x] README with setup instructions

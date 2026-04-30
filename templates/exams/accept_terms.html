@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Terms & Conditions — {{ exam.title }}{% endblock %}
+
+{% block content %}
+<div class="terms-container fade-in">
+    <div class="card">
+        <div class="card-body p-4">
+            <h4 class="mb-3 text-center"><i class="bi bi-shield-check me-2 text-primary"></i>Terms & Conditions</h4>
+            <p class="text-muted text-center mb-4">Please read and accept before starting <strong>{{ exam.title
+                    }}</strong></p>
+
+            <div class="terms-box">
+                <h6>1. Exam Rules</h6>
+                <ul>
+                    <li>This exam must be attempted in a single sitting. You cannot pause and resume.</li>
+                    <li>The exam will auto-submit when the timer runs out.</li>
+                    <li>Each question has one correct answer. Select the best option.</li>
+                </ul>
+
+                <h6>2. Proctoring</h6>
+                <ul>
+                    <li>Your webcam will be active throughout the exam for proctoring purposes.</li>
+                    <li>Switching tabs or windows will trigger a warning.</li>
+                    <li>Disabling your camera will trigger a warning.</li>
+                    <li><strong>After 3 warnings, your exam will be auto-submitted and marked as "malpractice".</strong>
+                    </li>
+                </ul>
+
+                <h6>3. Academic Integrity</h6>
+                <ul>
+                    <li>You must complete the exam independently without external help.</li>
+                    <li>Any form of cheating will result in disciplinary action.</li>
+                    <li>The trainer will be notified of any malpractice incidents.</li>
+                </ul>
+
+                <h6>4. Technical Requirements</h6>
+                <ul>
+                    <li>A working webcam is required.</li>
+                    <li>Stable internet connection is recommended.</li>
+                    <li>Use a modern browser (Chrome, Firefox, or Edge).</li>
+                </ul>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" name="accept_terms" id="acceptTerms">
+                    <label class="form-check-label fw-bold" for="acceptTerms">
+                        I have read and agree to the above terms and conditions
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100" id="btnStart" disabled>
+                    <i class="bi bi-play-fill me-2"></i>Start Exam
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Enable button only when checkbox is checked
+    document.getElementById('acceptTerms').addEventListener('change', function () {
+        document.getElementById('btnStart').disabled = !this.checked;
+    });
+</script>
+{% endblock %}

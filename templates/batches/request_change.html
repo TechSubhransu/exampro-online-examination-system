@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Join a Batch — ExamPro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center fade-in">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-arrow-left-right me-2 text-primary"></i>
+                {% if current_batch %}Change Batch{% else %}Join a Batch{% endif %}
+            </div>
+            <div class="card-body">
+                {% if current_batch %}
+                <div class="alert alert-info py-2 small mb-4">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Current batch: <strong>{{ current_batch.name }}</strong>
+                </div>
+                {% else %}
+                <div class="alert alert-warning py-2 small mb-4">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    You are not assigned to any batch yet. Select one to join.
+                </div>
+                {% endif %}
+
+                {% if available_batches %}
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Select Batch</label>
+                        <div class="border rounded p-3" style="max-height:300px;overflow-y:auto;">
+                            {% for batch in available_batches %}
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="radio" name="to_batch" value="{{ batch.id }}"
+                                    id="batch-{{ batch.id }}" required>
+                                <label class="form-check-label w-100" for="batch-{{ batch.id }}">
+                                    <strong>{{ batch.name }}</strong>
+                                    {% if batch.description %}
+                                    <div class="text-muted small">{{ batch.description }}</div>
+                                    {% endif %}
+                                    <div class="text-muted small">
+                                        <i class="bi bi-people me-1"></i>{{ batch.student_count }} students
+                                        {% if batch.trainer %}
+                                        · <i class="bi bi-person me-1"></i>{{ batch.trainer.full_name }}
+                                        {% endif %}
+                                    </div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Reason <small class="text-muted">(optional)</small></label>
+                        <textarea name="reason" class="form-control" rows="3"
+                            placeholder="Why do you want to join this batch?"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-send me-2"></i>Submit Request
+                    </button>
+                </form>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-collection"></i>
+                    <h5>No batches available</h5>
+                    <p>Please check back later</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

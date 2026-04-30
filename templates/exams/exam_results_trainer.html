@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Exam Results — {{ exam.title }} — ExamPro{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="mb-1">{{ exam.title }}</h4>
+            <p class="text-muted mb-0">{{ exam.batch.name }} · Total Marks: {{ exam.total_marks }}</p>
+        </div>
+        <div>
+            {% if not exam.is_published %}
+            <a href="{% url 'exams:publish_results' exam.id %}" class="btn btn-success me-2"
+                onclick="return confirm('Publish results and compute rankings?')">
+                <i class="bi bi-megaphone me-1"></i>Publish Results
+            </a>
+            {% endif %}
+            <a href="{% url 'exams:send_results_email' exam.id %}" class="btn btn-primary"
+                onclick="return confirm('Email results to all students?')">
+                <i class="bi bi-envelope me-1"></i>Email Results
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            {% if attempts %}
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Student</th>
+                            <th>Email</th>
+                            <th>Marks</th>
+                            <th>%</th>
+                            <th>Status</th>
+                            <th>Submission</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for attempt in attempts %}
+                            <tr>
+                                <td>
+                                    {% if attempt.result and attempt.result.rank %}
+                                        {% if attempt.result.rank == 1 %}🥇
+                                        {% elif attempt.result.rank == 2 %}🥈
+                                        {% elif attempt.result.rank == 3 %}🥉
+                                        {% else %}#{{ attempt.result.rank }}
+                                        {% endif %}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td><strong>{{ attempt.student.full_name }}</strong></td>
+                                <td>{{ attempt.student.email }}</td>
+
+                                <td>
+                                    {% if attempt.result %}
+                                        {{ attempt.result.obtained_marks }} / {{ attempt.exam.total_marks }}
+                                    {% else %}
+                                        0 / {{ attempt.exam.total_marks }}
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if attempt.result %}
+                                        {{ attempt.result.percentage }}%
+                                    {% else %}
+                                        0%
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if attempt.status == "submitted" %}
+                                        <span class="badge bg-success">Submitted</span>
+                                    {% elif attempt.status == "auto_submitted_timeout" %}
+                                        <span class="badge bg-warning text-dark">Timeout</span>
+                                    {% elif attempt.status == "auto_submitted_malpractice" %}
+                                        <span class="badge bg-danger">Malpractice</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ attempt.submitted_at|date:"M d, H:i" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="bi bi-bar-chart"></i>
+                <h5>No submissions yet</h5>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

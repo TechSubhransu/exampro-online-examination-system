@@ -1,0 +1,217 @@
+# Online Examination System — Implementation Plan
+
+A full-featured Django-based Online Examination System with proctoring, role-based dashboards (Student, Trainer, Admin), webcam monitoring, email notifications, and MySQL backend.
+
+## User Review Required
+
+> [!IMPORTANT]
+> **MySQL Configuration**: You will need MySQL installed and a database created. The project will use `exam_system_db` as the default database name. Please confirm your MySQL credentials (host, port, username, password) or I will use environment variables with sensible defaults.
+
+> [!IMPORTANT]
+> **SMTP Configuration**: The project will use environment variables for email settings (`EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_PORT`). During development, Django's console email backend will be used so emails print to the terminal.
+
+> [!WARNING]
+> **UI Framework**: I will use **Bootstrap 5** (via CDN) for responsive, clean UI. Let me know if you prefer Tailwind instead.
+
+> [!NOTE]
+> **OTP Verification**: For phone-based OTP, a mock OTP service will be implemented (stores OTP in DB, prints to console) since a real SMS gateway (Twilio, etc.) requires paid credentials. The architecture allows easy swap to a real provider.
+
+---
+
+## Proposed Changes
+
+### 1. Project Scaffolding
+
+#### [NEW] `exam_system/` — Django Project Root
+
+```
+Tech_Stack/
+├── manage.py
+├── requirements.txt
+├── README.md
+├── .env.example
+├── exam_system/          # Project settings
+│   ├── settings.py
+│   ├── urls.py
+│   ├── wsgi.py
+│   └── asgi.py
+├── accounts/             # Auth, users, profiles
+├── batches/              # Batches, membership, requests
+├── exams/                # Exams, questions, attempts
+├── proctoring/           # Warnings, malpractice logs
+├── dashboard/            # Role-based dashboards
+├── notifications/        # Email helpers, logs
+├── static/               # CSS, JS, images
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       ├── proctoring.js
+│       └── exam_timer.js
+├── templates/            # Django templates
+│   ├── base.html
+│   ├── accounts/
+│   ├── dashboard/
+│   ├── exams/
+│   └── batches/
+└── fixtures/
+    └── seed_data.json
+```
+
+---
+
+### 2. Accounts App — `accounts/`
+
+#### [NEW] [models.py](file:///c:/Users/DELL/Desktop/Tech_Stack/accounts/models.py)
+- `CustomUser` — extends `AbstractBaseUser` + `PermissionsMixin`
+  - Fields: `email`, `phone`, `role` (student/trainer/admin), `is_approved`, `is_phone_verified`, `is_email_verified`
+  - Custom manager `CustomUserManager` with `create_user` / `create_superuser`
+- `StudentProfile` — one-to-one with User (roll_number, etc.)
+- `TrainerProfile` — one-to-one with User (specialization, bio, etc.)
+- `OTP` — model to store OTPs for phone verification
+
+#### [NEW] [views.py](file:///c:/Users/DELL/Desktop/Tech_Stack/accounts/views.py)
+- `register_student` — email/phone registration
+- `register_trainer` — trainer signup (pending approval)
+- `login_view` — email or phone login
+- `verify_otp` — OTP verification
+- `forgot_password` / `reset_password` / `change_password`
+- `logout_view`
+
+#### [NEW] [forms.py](file:///c:/Users/DELL/Desktop/Tech_Stack/accounts/forms.py)
+- `StudentRegistrationForm`, `TrainerRegistrationForm`, `LoginForm`, `OTPForm`, `PasswordResetForm`, `ChangePasswordForm`
+
+#### [NEW] [decorators.py](file:///c:/Users/DELL/Desktop/Tech_Stack/accounts/decorators.py)
+- `@student_required`, `@trainer_required`, `@admin_required` — role-based access control decorators
+
+#### [NEW] [signals.py](file:///c:/Users/DELL/Desktop/Tech_Stack/accounts/signals.py)
+- On trainer registration → send approval request email to admin
+- On trainer approval → send confirmation email to trainer
+
+---
+
+### 3. Batches App — `batches/`
+
+#### [NEW] [models.py](file:///c:/Users/DELL/Desktop/Tech_Stack/batches/models.py)
+- `Batch` — name, description, trainer (FK), created_at
+- `BatchMembership` — student (FK), batch (FK), joined_at, is_active
+- `BatchChangeRequest` — student (FK), from_batch (FK), to_batch (FK), status (pending/approved/rejected), reviewed_by, created_at
+
+#### [NEW] [views.py](file:///c:/Users/DELL/Desktop/Tech_Stack/batches/views.py)
+- Student: request batch change
+- Trainer: view students, approve/reject batch change requests
+- Admin: view all batches
+
+---
+
+### 4. Exams App — `exams/`
+
+#### [NEW] [models.py](file:///c:/Users/DELL/Desktop/Tech_Stack/exams/models.py)
+- `Exam` — title, description, batch (FK), start_time, end_time, duration, created_by (trainer FK)
+- `Question` — exam (FK), text, marks, order
+- `Option` — question (FK), text, is_correct
+- `ExamAttempt` — student (FK), exam (FK), started_at, submitted_at, status (in_progress/submitted/auto_submitted_malpractice/auto_submitted_timeout), terms_accepted
+- `StudentAnswer` — attempt (FK), question (FK), selected_option (FK)
+- `Result` — attempt (FK), total_marks, obtained_marks, percentage, rank, is_published
+
+#### [NEW] [views.py](file:///c:/Users/DELL/Desktop/Tech_Stack/exams/views.py)
+- Trainer: create exam, add questions, view results, publish rankings
+- Student: view exams, start exam (with 5-min rule), submit exam, view results
+- API endpoint for auto-submit (called by proctoring JS)
+
+---
+
+### 5. Proctoring App — `proctoring/`
+
+#### [NEW] [models.py](file:///c:/Users/DELL/Desktop/Tech_Stack/proctoring/models.py)
+- `ProctoringWarning` — attempt (FK), warning_type (tab_switch/window_blur/camera_off/face_not_detected), timestamp, details
+- `MalpracticeLog` — attempt (FK), total_warnings, auto_submitted, timestamp
+
+#### [NEW] [views.py](file:///c:/Users/DELL/Desktop/Tech_Stack/proctoring/views.py)
+- `report_warning` — REST endpoint (POST) to log proctoring warnings and check threshold
+- `auto_submit_exam` — triggered when warnings ≥ 3
+
+---
+
+### 6. Dashboard App — `dashboard/`
+
+#### [NEW] [views.py](file:///c:/Users/DELL/Desktop/Tech_Stack/dashboard/views.py)
+- `student_dashboard` — upcoming exams, completed exams, stats, marks, rank
+- `trainer_dashboard` — batches, students, exam results, rankings, pending requests
+- `admin_dashboard` — pending trainer approvals, all users, all batches, system stats
+
+---
+
+### 7. Notifications App — `notifications/`
+
+#### [NEW] [models.py](file:///c:/Users/DELL/Desktop/Tech_Stack/notifications/models.py)
+- `EmailLog` — recipient, subject, body, status (sent/failed), sent_at
+
+#### [NEW] [utils.py](file:///c:/Users/DELL/Desktop/Tech_Stack/notifications/utils.py)
+- `send_notification_email()` — wrapper around Django's `send_mail` with logging
+- `send_result_emails()` — bulk send exam results
+- `send_malpractice_alert()` — notify trainer + student
+
+---
+
+### 8. Frontend — Templates & Static Files
+
+#### [NEW] [base.html](file:///c:/Users/DELL/Desktop/Tech_Stack/templates/base.html)
+- Bootstrap 5 CDN, responsive navbar, role-based nav links, messages framework, block content
+
+#### [NEW] Templates per app
+- `accounts/`: login, register_student, register_trainer, verify_otp, forgot_password, reset_password, change_password
+- `dashboard/`: student_dashboard, trainer_dashboard, admin_dashboard
+- `exams/`: exam_list, exam_detail, take_exam, exam_results, create_exam, add_questions
+- `batches/`: batch_list, batch_students, batch_change_request
+
+#### [NEW] [proctoring.js](file:///c:/Users/DELL/Desktop/Tech_Stack/static/js/proctoring.js)
+- Webcam access via `navigator.mediaDevices.getUserMedia`
+- Tab-switch detection (`visibilitychange` event)
+- Window blur detection (`blur` event)
+- Camera disabled / face detection (periodic snapshot checks)
+- Warning counter → after 3 warnings: POST to backend API, lock exam UI
+
+#### [NEW] [exam_timer.js](file:///c:/Users/DELL/Desktop/Tech_Stack/static/js/exam_timer.js)
+- Countdown timer based on exam duration
+- Auto-submit when timer reaches zero
+
+#### [NEW] [style.css](file:///c:/Users/DELL/Desktop/Tech_Stack/static/css/style.css)
+- Custom overrides, dashboard cards, exam UI styles
+
+---
+
+### 9. Configuration & Setup
+
+#### [NEW] [requirements.txt](file:///c:/Users/DELL/Desktop/Tech_Stack/requirements.txt)
+- `Django`, `mysqlclient`, `djangorestframework`, `python-dotenv`, `Pillow`
+
+#### [NEW] [.env.example](file:///c:/Users/DELL/Desktop/Tech_Stack/.env.example)
+- Template for `SECRET_KEY`, `DB_*`, `EMAIL_*`, `DEBUG`
+
+#### [NEW] [README.md](file:///c:/Users/DELL/Desktop/Tech_Stack/README.md)
+- Setup instructions, prerequisites, how to run
+
+#### [NEW] [fixtures/seed_data.json](file:///c:/Users/DELL/Desktop/Tech_Stack/fixtures/seed_data.json)
+- Sample admin, trainer, student, batch, exam data
+
+---
+
+## Verification Plan
+
+### Automated Tests
+- Run `python manage.py check` — system check for model/config errors
+- Run `python manage.py makemigrations --check` — verify migrations are clean
+- Run `python manage.py migrate` (using SQLite for testing if MySQL is unavailable)
+
+### Manual Verification (Browser)
+1. **Start dev server**: `python manage.py runserver`
+2. **Registration flow**: Register a student and a trainer; verify trainer shows as pending
+3. **Admin approval**: Log in as admin, approve trainer, verify email logged to console
+4. **Login**: Test email and phone login
+5. **Batch management**: Assign student to batch, request batch change, trainer approves
+6. **Exam flow**: Trainer creates exam with questions → Student sees upcoming exam → Student opens exam (verify 5-min lockout) → Accept T&C → Take exam → Auto-submit on timer
+7. **Proctoring**: Switch tabs during exam, verify warnings appear, after 3 warnings verify auto-submit
+8. **Dashboards**: Check each role sees correct data
+
+> [!NOTE]
+> Since this is a greenfield project, there are no existing tests. I'll create the full project and verify with `manage.py check` and manual browser testing. Full unit tests can be added as a follow-up phase.

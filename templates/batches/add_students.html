@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Manage Students — {{ batch.name }} — ExamPro{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="mb-1"><i class="bi bi-people me-2 text-primary"></i>{{ batch.name }}</h4>
+            <p class="text-muted mb-0">Manage students in this batch</p>
+        </div>
+        <a href="{% url 'batches:batch_students' batch.id %}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Add Students -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-person-plus me-2 text-success"></i>Add Students
+                </div>
+                <div class="card-body">
+                    {% if available_students %}
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="border rounded p-3 mb-3" style="max-height:350px;overflow-y:auto;">
+                            {% for student in available_students %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" name="students" value="{{ student.id }}"
+                                    id="add-{{ student.id }}">
+                                <label class="form-check-label" for="add-{{ student.id }}">
+                                    <strong>{{ student.full_name }}</strong>
+                                    <div class="text-muted small">{{ student.email }}</div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-plus-lg me-2"></i>Add Selected Students
+                        </button>
+                    </form>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-check-circle"></i>
+                        <p>All students are already in this batch</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Members -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-people me-2 text-primary"></i>Current Members
+                    <span class="badge bg-primary ms-2">{{ current_members|length }}</span>
+                </div>
+                <div class="card-body">
+                    {% if current_members %}
+                    {% for m in current_members %}
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded mb-2"
+                        style="background:#f8fafc;">
+                        <div>
+                            <strong>{{ m.student.full_name }}</strong>
+                            <div class="text-muted small">{{ m.student.email }}</div>
+                        </div>
+                        <a href="{% url 'batches:remove_student' batch.id m.student.id %}"
+                            class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Remove {{ m.student.full_name }} from this batch?')">
+                            <i class="bi bi-x-lg"></i>
+                        </a>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-people"></i>
+                        <p>No students in this batch yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

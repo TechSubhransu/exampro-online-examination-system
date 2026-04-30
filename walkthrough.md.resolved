@@ -1,0 +1,44 @@
+# ExamPro — Online Examination System — Walkthrough
+
+## What Was Built
+
+A complete Django 6.0 Online Examination System with:
+
+- **6 Django apps**: `accounts`, [batches](file:///c:/Users/DELL/Desktop/Tech_Stack/batches/views.py#125-130), `exams`, `proctoring`, [dashboard](file:///c:/Users/DELL/Desktop/Tech_Stack/dashboard/views.py#121-145), `notifications`
+- **16 database models** with proper FK relations and indexing
+- **26 HTML templates** with Bootstrap 5 and custom CSS
+- **2 JavaScript modules** for exam timer and webcam proctoring
+- **Role-based dashboards** for Student, Trainer, and Admin
+
+## Key Files
+
+| Component | Key Files |
+|-----------|-----------|
+| **Auth** | [models.py](file:///c:/Users/DELL/Desktop/Tech_Stack/accounts/models.py), [views.py](file:///c:/Users/DELL/Desktop/Tech_Stack/accounts/views.py), [decorators.py](file:///c:/Users/DELL/Desktop/Tech_Stack/accounts/decorators.py), [signals.py](file:///c:/Users/DELL/Desktop/Tech_Stack/accounts/signals.py) |
+| **Exams** | [models.py](file:///c:/Users/DELL/Desktop/Tech_Stack/exams/models.py), [views.py](file:///c:/Users/DELL/Desktop/Tech_Stack/exams/views.py), [services.py](file:///c:/Users/DELL/Desktop/Tech_Stack/exams/services.py) |
+| **Proctoring** | [views.py](file:///c:/Users/DELL/Desktop/Tech_Stack/proctoring/views.py), [proctoring.js](file:///c:/Users/DELL/Desktop/Tech_Stack/static/js/proctoring.js), [exam_timer.js](file:///c:/Users/DELL/Desktop/Tech_Stack/static/js/exam_timer.js) |
+| **Settings** | [settings.py](file:///c:/Users/DELL/Desktop/Tech_Stack/exam_system/settings.py) |
+| **Styles** | [style.css](file:///c:/Users/DELL/Desktop/Tech_Stack/static/css/style.css) |
+
+## Verification Results
+
+| Check | Result |
+|-------|--------|
+| `python manage.py check` | ✅ 0 issues |
+| `makemigrations` | ✅ 5 migration files created |
+| `migrate` | ✅ 24 migrations applied |
+| Dependencies installed | ✅ Django 6.0.2, DRF 3.16.1 |
+
+## How to Run
+
+```bash
+cd Tech_Stack
+python -m venv venv && venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py makemigrations accounts batches exams proctoring notifications
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+See [README.md](file:///c:/Users/DELL/Desktop/Tech_Stack/README.md) for full instructions including MySQL and SMTP configuration.

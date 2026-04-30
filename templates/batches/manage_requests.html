@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Batch Requests — ExamPro{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <h3 class="mb-4"><i class="bi bi-people me-2 text-primary"></i>Pending Batch Change Requests</h3>
+
+    <div class="card">
+        <div class="card-body p-0">
+            {% if pending_requests %}
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Reason</th>
+                            <th>Requested</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in pending_requests %}
+                        <tr>
+                            <td><strong>{{ req.student.full_name }}</strong></td>
+                            <td>{{ req.from_batch.name }}</td>
+                            <td>{{ req.to_batch.name }}</td>
+                            <td>{{ req.reason|default:"—" }}</td>
+                            <td>{{ req.created_at|date:"M d, Y" }}</td>
+                            <td>
+                                <a href="{% url 'batches:handle_request' req.id 'approve' %}"
+                                    class="btn btn-sm btn-success me-1">
+                                    <i class="bi bi-check-lg"></i>
+                                </a>
+                                <a href="{% url 'batches:handle_request' req.id 'reject' %}"
+                                    class="btn btn-sm btn-danger">
+                                    <i class="bi bi-x-lg"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="bi bi-check-circle"></i>
+                <h5>No pending requests</h5>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

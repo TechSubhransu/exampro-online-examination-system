@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}My Exams — ExamPro{% endblock %}
+{% load exam_extras %}
+{% block content %}
+<div class="fade-in">
+    <h3 class="mb-4">
+        <i class="bi bi-journal-text me-2 text-primary"></i>My Exams
+    </h3>
+
+    <!-- ================= ACTIVE EXAMS ================= -->
+    <div class="card mb-4 border-success">
+        <div class="card-header bg-success text-white">
+            <i class="bi bi-play-circle me-2"></i>Active Exams
+        </div>
+        <div class="card-body p-0">
+            {% if active_exams %}
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Exam</th>
+                            <th>Batch</th>
+                            <th>Ends At</th>
+                            <th>Duration</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exam in active_exams %}
+                        <tr>
+                            <td><strong>{{ exam.title }}</strong></td>
+                            <td>{{ exam.batch.name }}</td>
+                            <td>{{ exam.end_time|date:"M d, Y H:i" }}</td>
+                            <td>{{ exam.duration_minutes }} min</td>
+                            <td>
+                                {% if exam.id in attempt_map %}
+                                    {% with attempt=attempt_map|get_item:exam.id %}
+                                        {% if attempt.status == "in_progress" %}
+                                            <a href="{% url 'exams:take_exam' exam.id %}" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-arrow-repeat"></i> Continue Exam
+                                            </a>
+
+                                        {% else %}
+                                            <span class="badge bg-info">Already Attempted</span>
+                                        {% endif %}
+
+                                    {% endwith %}
+
+                                {% else %}
+
+                                    <a href="{% url 'exams:take_exam' exam.id %}" class="btn btn-sm btn-success">
+                                        <i class="bi bi-pencil-square"></i> Start Exam
+                                    </a>
+
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state p-4 text-center">
+                <i class="bi bi-hourglass-split fs-3 text-muted"></i>
+                <h6 class="mt-2">No active exams</h6>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+
+    <!-- ================= UPCOMING EXAMS ================= -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="bi bi-calendar-event me-2 text-warning"></i>Upcoming Exams
+        </div>
+        <div class="card-body p-0">
+            {% if upcoming_exams %}
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Exam</th>
+                            <th>Batch</th>
+                            <th>Start</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exam in upcoming_exams %}
+                        <tr>
+                            <td><strong>{{ exam.title }}</strong></td>
+                            <td>{{ exam.batch.name }}</td>
+                            <td>{{ exam.start_time|date:"M d, Y H:i" }}</td>
+                            <td>{{ exam.duration_minutes }} min</td>
+                            <td>
+                                <span class="badge bg-warning text-dark">
+                                    Starts Soon
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state p-4 text-center">
+                <i class="bi bi-calendar-x fs-3 text-muted"></i>
+                <h6 class="mt-2">No upcoming exams</h6>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+
+    <!-- ================= COMPLETED EXAMS ================= -->
+    <div class="card">
+        <div class="card-header">
+            <i class="bi bi-check2-all me-2 text-success"></i>Completed Exams
+        </div>
+        <div class="card-body p-0">
+            {% if completed_exams %}
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Exam</th>
+                            <th>Batch</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exam in completed_exams %}
+                        <tr>
+                            <td><strong>{{ exam.title }}</strong></td>
+                            <td>{{ exam.batch.name }}</td>
+                            <td>{{ exam.end_time|date:"M d, Y" }}</td>
+                            <td>
+                                {% if exam.id in attempt_map %}
+                                    <a href="{% url 'exams:view_result' exam.id %}" 
+                                       class="btn btn-sm btn-success">
+                                        View Result
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">Not Attempted</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state p-4 text-center">
+                <i class="bi bi-journal-x fs-3 text-muted"></i>
+                <h6 class="mt-2">No completed exams</h6>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
